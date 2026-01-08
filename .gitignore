@@ -12,5 +12,6 @@ run_gui.py
 workspace.code-workspace
 files.db
 
+#上传保留目录，不要文件
 uploads/*
 !uploads/.gitkeep
