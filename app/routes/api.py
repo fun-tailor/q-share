@@ -6,7 +6,8 @@ from datetime import datetime
 
 from ..database import get_db
 from ..dependencies import ip_access_control
-from ..services.file_service import get_file_by_extract_code, check_file_validity,get_file_path
+from ..services.file_service import get_file_by_extract_code, check_file_validity,get_file_path,get_file_by_delete_code
+
 from ..models import File
 from ..config import get_config
 
@@ -130,7 +131,7 @@ async def check_delete_code(code: str, db: Session = Depends(get_db)):
     """
     检查删除码并返回文件信息（用于删除前确认）
     """
-    from ..services.file_service import get_file_by_delete_code
+
     
     file_record = get_file_by_delete_code(code, db)
     if not file_record:

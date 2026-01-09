@@ -4,20 +4,21 @@ from .database import get_db
 from .models import SiteConfig
 from sqlalchemy.orm import Session
 
+from .paths import UPLOADS_PATH  #路径
 
 # 默认配置
 DEFAULT_CONFIGS = {
     'site_title': '快传',
-    'site_subtitle': 'IM\'Share',
-    'logo_url': 'https://example.com',
+    'site_subtitle': 'simple,fast,elegant - file service',
+    'logo_url': '/static/img/logo.png',
     'max_upload_size': '2000',  # MB
     'allowed_extensions': 'jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip,rar,mp4,mp3,md,html',
     'max_downloads': '10',
     'max_expire_hours': '72',
     'footer_text': 'carful about sensitive infomation',
-    'header_text': '简单快速，安全可靠的文件传输服务',
+    'header_text': '简单，方便，优雅 - 文件分享',
     'admin_password': 'admin123',  # 默认密码，首次登录后应修改
-    'upload_folder': 'uploads',
+    'upload_folder': UPLOADS_PATH,  # 使用绝对路径
     'ip_access_enabled': 'false',  # 是否启用IP访问控制
     'default_access_policy': 'allow',  # 默认策略：allow 或 deny
     'log_ip_access': 'true',  # 是否记录IP访问日志

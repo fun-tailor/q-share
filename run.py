@@ -1,6 +1,6 @@
 ##!/usr/bin/env python3
 """
-FastAPI IM Share 启动脚本
+FastAPI 快传 启动脚本
 """
 import uvicorn
 import os

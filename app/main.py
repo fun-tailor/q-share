@@ -1,3 +1,4 @@
+from .paths import TEMPLATES_PATH, STATIC_PATH, ensure_directories
 from fastapi import FastAPI, Request, Depends, HTTPException, status
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, FileResponse, RedirectResponse
@@ -43,7 +44,7 @@ async def lifespan(app: FastAPI):
 # 创建FastAPI应用
 app = FastAPI(
     title="快传",
-    description="IM\'Share - 简单快速，安全可靠的文件传输服务",
+    description="简单，方便，优雅 - 文件分享",
     version="0.1.0",
     lifespan=lifespan
 )
@@ -93,7 +94,7 @@ async def home(request: Request, db: Session = Depends(get_db)):
             <head><title>快传</title></head>
             <body style="font-family: Arial, sans-serif; text-align: center; padding: 50px;">
                 <h1>快传</h1>
-                <p>IM'Share - 简单快速，安全可靠的文件传输服务</p>
+                <p>简单，方便，优雅 - 文件分享</p>
                 <p>模板加载失败，请检查模板文件</p>
                 <p>API文档: <a href="/docs">/docs</a></p>
             </body>
@@ -105,17 +106,8 @@ def startup_event(app:FastAPI):
     """应用启动时的初始化"""
     logger.info("应用启动中...")
     
-    # 确保必要的目录存在
-    upload_folder = 'uploads'
-    static_folders = ['static', 'static/css', 'static/js', 'static/img']
-    
-    if not os.path.exists(upload_folder):
-        os.makedirs(upload_folder)
-    
-    for folder in static_folders:
-        if not os.path.exists(folder):
-            os.makedirs(folder)
-    
+    ensure_directories()
+
     # 初始化数据库
     init_db()
     

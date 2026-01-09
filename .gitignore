@@ -8,7 +8,7 @@ __pycache__/
 # 测试
 scripts/
 LLM.md
-run_gui.py
+# run_gui.py
 workspace.code-workspace
 files.db
 

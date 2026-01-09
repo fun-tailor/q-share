@@ -4,8 +4,11 @@ from sqlalchemy.orm import sessionmaker
 import os
 from .models import Base
 
-# 数据库URL - 使用SQLite
-DATABASE_URL = "sqlite:///./files.db"
+# 修改数据库路径
+from .paths import DB_PATH
+
+# 使用绝对路径
+DATABASE_URL = f"sqlite:///{DB_PATH}"
 
 # 创建数据库引擎
 engine = create_engine(
