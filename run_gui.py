@@ -1,7 +1,6 @@
 ##!/usr/bin/env python3
 """
 FastAPI IM Share - 整合版（GUI + 服务器）
-支持直接运行和打包为单个exe
 """
 from io import StringIO
 import tkinter as tk
@@ -157,7 +156,9 @@ class FastAPIAppGUI:
         """获取应用程序基础路径"""
         if getattr(sys, 'frozen', False):
             # 打包后的exe所在目录
+            print('frozen')
             return os.path.dirname(sys.executable)
+            
         else:
             # 开发环境：脚本所在目录
             return os.path.dirname(os.path.abspath(__file__))
@@ -749,9 +750,9 @@ def main():
     """主函数，根据参数决定运行模式"""
 
     
-    # 添加 Windows 多进程支持
-    if sys.platform == "win32":
-        multiprocessing.freeze_support()
+    # # 添加 Windows 多进程支持
+    # if sys.platform == "win32":
+    #     multiprocessing.freeze_support()
     
 
     run_as_gui()

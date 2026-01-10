@@ -15,7 +15,7 @@ from apscheduler.triggers.interval import IntervalTrigger
 import logging
 from datetime import datetime, timedelta
 
-from .database import init_db, get_db
+from .database import SessionLocal, init_db, get_db,acquire_db_if_needed,release_db_if_acquired
 from .config import init_default_configs, get_config
 from .services.cleanup_service import cleanup_expired_and_limit_reached_files, startup_cleanup
 from .dependencies import ip_access_control, verify_access_token
@@ -33,6 +33,9 @@ logger = logging.getLogger(__name__)
 
 #间隔清理时间
 CLEAN_INTERVAL = 10
+
+# 初始化数据库
+init_db()   #放上面，方便fastapi 注入管理
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -107,51 +110,47 @@ def startup_event(app:FastAPI):
     logger.info("应用启动中...")
     
     ensure_directories()
-
-    # 初始化数据库
-    init_db()
-    
-    # 初始化默认配置
+    db, should_close = acquire_db_if_needed()
     try:
-        db = next(get_db())
-        init_default_configs(db)
+        try:
+            # 初始化默认配置
+            init_default_configs(db)
+            
+            # 执行启动清理
+            startup_cleanup(db)
+        except Exception as e:
+            logger.error(f"初始化时出错: {e}")
         
-        # 执行启动清理
-        startup_cleanup(db)
-        db.close()
-    except Exception as e:
-        logger.error(f"初始化时出错: {e}")
-    
-    # 启动后台清理任务（使用APScheduler）
-    try:
-        scheduler = BackgroundScheduler()
-        
-        def cleanup_job():
-            try:
-                db = next(get_db())
-                count, files = cleanup_expired_and_limit_reached_files(db)
-                if count > 0:
-                    logger.info(f"后台清理完成，删除了 {count} 个文件")
-                db.close()
-            except Exception as e:
-                logger.error(f"后台清理任务出错: {e}")
-        
-        # 每10分钟执行一次清理
-        scheduler.add_job(
-            cleanup_job,
-            trigger=IntervalTrigger(minutes=CLEAN_INTERVAL),
-            id='cleanup_job',
-            replace_existing=True
-        )
-        
-        scheduler.start()
-        logger.info(f"后台清理任务已启动，每{CLEAN_INTERVAL}分钟执行一次")
-        
-        # 保存调度器实例到应用状态
-        app.state.scheduler = scheduler
-        
-    except Exception as e:
-        logger.error(f"启动后台任务时出错: {e}")
+        # 启动后台清理任务（使用APScheduler）
+        try:
+            scheduler = BackgroundScheduler()
+            
+            def cleanup_job():
+                try:
+                    count, files = cleanup_expired_and_limit_reached_files(db)
+                    if count > 0:
+                        logger.info(f"后台清理完成，删除了 {count} 个文件")
+                except Exception as e:
+                    logger.error(f"后台清理任务出错: {e}")
+            
+            # 每10分钟执行一次清理
+            scheduler.add_job(
+                cleanup_job,
+                trigger=IntervalTrigger(minutes=CLEAN_INTERVAL),
+                id='cleanup_job',
+                replace_existing=True
+            )
+            
+            scheduler.start()
+            logger.info(f"后台清理任务已启动，每{CLEAN_INTERVAL}分钟执行一次")
+            
+            # 保存调度器实例到应用状态
+            app.state.scheduler = scheduler
+            
+        except Exception as e:
+            logger.error(f"启动后台任务时出错: {e}")
+    finally:
+        release_db_if_acquired(db, should_close) #db清理
     
     logger.info("应用启动完成")
 

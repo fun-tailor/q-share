@@ -140,7 +140,7 @@ def startup_cleanup(db: Session) -> dict:
         if os.path.exists(upload_folder):
             disk_files = set(os.listdir(upload_folder))
             db_files = set(f.filename_on_disk for f in all_files)
-            orphaned_files = disk_files - db_files
+            orphaned_files = disk_files - db_files - {'.gitkeep'} #占位文件
             
             for orphaned_file in orphaned_files:
                 file_path = os.path.join(upload_folder, orphaned_file)

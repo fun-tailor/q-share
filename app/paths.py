@@ -67,10 +67,10 @@ def get_log_path() -> str:
     return os.path.join(log_dir, "fastapi_app.log")
 
 
-def get_config_path() -> str:
-    """获取配置文件路径"""
-    base_path = get_base_path()
-    return os.path.join(base_path, "config.ini")
+# def get_config_path() -> str:
+#     """获取配置文件路径"""
+#     base_path = get_base_path()
+#     return os.path.join(base_path, "config.ini")
 
 
 def ensure_directories():

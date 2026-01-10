@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 import secrets
 from jose import JWTError, jwt
 
-from .database import get_db
+from .database import get_db,auto_close_db
 from .models import IPAccessControl
 from .config import get_config
 
@@ -104,21 +104,7 @@ def  _is_ip_allowed_logic(client_ip: str, db: Session):
 
 def is_ip_allowed(client_ip: str, db: Session = None) -> bool:
     """检查IP是否被允许访问"""
-    if db is None:
-        try:
-            db_gen = get_db() # 单独再访问，需要自己管理
-            db = next(db_gen)
-            # 执行查询
-            result = _is_ip_allowed_logic(client_ip, db)
-            return result
-        except:
-            pass
-        finally:
-            try:
-                next(db_gen)  # for db.close()
-            except StopIteration:
-                pass
-    else:
+    with auto_close_db(db) as db:
         result = _is_ip_allowed_logic(client_ip, db)
         return result
 

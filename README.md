@@ -1,191 +1,176 @@
-# FastAPI IM Share (老默闪传)
+# 🚀 Q-Share - 文件传输服务
 
-基于 FastAPI 的文件分享服务，是原 Flask 版本的现代化重构。
+一个基于 FastAPI 构建的简单、快速、安全可靠的文件传输服务，支持取件码/删除码机制、文件广场、IP访问控制和管理后台。
 
-## 主要特性
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)![SQLite](https://img.shields.io/badge/SQLite-07405E?style=for-the-badge&logo=sqlite&logoColor=white)
 
-- ✅ **FastAPI 框架**: 高性能、异步支持、自动API文档
-- ✅ **类型安全**: 使用 Pydantic 进行请求/响应验证
-- ✅ **依赖注入**: 清晰的代码结构，易于测试
-- ✅ **JWT 认证**: 安全的管理员会话管理
-- ✅ **IP 访问控制**: 支持白名单/黑名单，CIDR格式
-- ✅ **后台任务**: APScheduler 定期清理过期文件
-- ✅ **文件管理**: 提取码/删除码，下载次数限制，过期时间
-- ✅ **配置管理**: 动态配置，支持Logo上传
+目前版本：0.1.0，
+功能初步实现，还在优化中（目前没有做 移动端适配，ipad 和 PC端大屏可用）
 
-## 项目结构
+项目主体参照 [IM-Share](https://github.com/QINSH9527/IM-Share) (from吾爱)（感谢分享）
+本版相比 IM 版，修改为 FastAPI 框架（原 flask），重构了前端交互，增加一些小 featrue
+- 加 文件广场功能
+- 加 音视频预览功能（mp4,mp3）
 
-```
-fastapi_im_share/
-├── app/
-│   ├── main.py                 # FastAPI 应用入口
-│   ├── database.py             # SQLAlchemy 数据库配置
-│   ├── models.py               # 数据库模型
-│   ├── schemas.py              # Pydantic 模式
-│   ├── config.py               # 配置管理
-│   ├── dependencies.py         # 依赖项和认证
-│   ├── routes/                 # 路由模块
-│   │   ├── upload.py           # 上传接口
-│   │   ├── download.py         # 下载接口
-│   │   └── admin.py            # 管理接口
-│   ├── services/               # 业务服务
-│   │   ├── file_service.py     # 文件服务
-│   │   ├── ip_service.py       # IP控制服务
-│   │   ├── cleanup_service.py  # 清理服务
-│   │   └── session_service.py  # 会话服务
-│   └── utils/                  # 工具模块
-│       └── security.py         # 安全工具
-├── templates/                  # HTML 模板
-├── static/                     # 静态文件
-│   ├── css/
-│   ├── js/
-│   └── img/
-├── uploads/                    # 上传文件目录
-├── requirements.txt            # 依赖包
-├── run.py                      # 启动脚本
-└── README.md                   # 说明文档
+
+---
+
+## ✨ 特性
+
+- 🚀 **快速上传**：简单直观的文件上传界面
+- 🔐 **双重保护**：取件码下载 + 删除码管理
+- 🔍 **文件预览**：支持图片、音频、视频预览
+- 🌐 **文件广场**：公开分享文件到广场浏览(初步实现)
+- 🛡️ **IP控制**： 黑白名单IP访问控制
+- 📊 **管理后台**：系统管理功能
+- ⚡ **自动清理**：过期文件自动清理
+
+
+## 🚀 快速开始
+
+### 1. 克隆项目（或直接下载 zip 解压）
+```bash
+git clone https://github.com/fun-tailor/q-share.git
+cd q-share
 ```
 
-## 安装
-
-1. 安装依赖：
+### 2. 安装依赖
+先决条件：需要操作系统已安装 Python
 ```bash
 pip install -r requirements.txt
 ```
 
-2. 启动服务：
+或手动安装：
+```bash
+pip install fastapi uvicorn[standard] sqlalchemy python-jose apscheduler
+```
+
+### 3. 启动服务
 ```bash
 python run.py
 ```
+或者鼠标双击 run.py 
+或者 GUI版本 run_gui.py
 
-3. 或者使用 uvicorn 直接启动：
-```bash
-uvicorn app.main:app --host 0.0.0.0 --port 5000 --reload
+### 4. 访问应用
+- 🌐 首页：http://localhost:5000
+- 📚 API文档：http://localhost:5000/docs  (# 加载受cds网络影响)
+- OpenAPI 规范文件：http://localhost:5000/openapi.json
+- 管理后台：首页集成
+  - 默认密码：`admin123`
+
+## 📸 软件界面
+
+#### 管理页面
+
+![管理后台](assets/screenshots/admin.JPG)
+#### 上传页面
+![上传页面](assets/screenshots/upload.JPG)
+
+
+## 📁 项目目录结构
+
+```
+im-share/
+├── app/
+│   ├── __init__.py
+│   ├── main.py              # FastAPI应用主入口
+│   ├── config.py            # 配置管理
+│   ├── database.py          # 数据库配置
+│   ├── models.py            # 数据模型
+│   ├── schemas.py           # Pydantic模型
+│   ├── dependencies.py      # 依赖项和中间件
+│   ├── security.py          # 安全工具函数
+│   ├── routes/
+│   │   ├── __init__.py
+│   │   ├── upload.py        # 上传路由
+│   │   ├── download.py      # 下载路由
+│   │   ├── admin.py         # 管理路由
+│   │   └── api.py           # API路由
+│   └── services/
+│       ├── __init__.py
+│       ├── file_service.py  # 文件服务
+│       ├── ip_service.py    # IP控制服务
+│       ├── session_service.py # 会话服务
+│       └── cleanup_service.py # 清理服务
+├── templates/               # Jinja2模板
+│   ├── index.html          # 首页
+│   ├── admin.html          # 管理页面
+│   ├── admin_login.html    # 管理登录页面
+│   └── admin_ip.html       # IP控制页面
+├── static/                  # 静态文件
+│   ├── css/
+│   ├── js/
+│   └── img/
+├── uploads/                 # 上传文件存储
+├── run.py                   # 启动脚本
+├── run_gui.py               # 启动脚本(GUI版)
+├── files.db                 # SQLite数据库（自动生成）
+└── README.md                # 本文档
 ```
 
-## API 文档
+## 🔧 配置说明
 
-启动后访问：
-- Swagger UI: http://localhost:5000/docs
-- ReDoc: http://localhost:5000/redoc
+### 支持的扩展名
+默认支持：jpg, jpeg, png, gif, pdf, doc, docx, xls, xlsx, ppt, pptx, txt, zip, rar, mp4, mp3, md, html
 
-## 主要接口
+## 功能（feature）
 
-### 文件上传
-```
-POST /api/upload
-Content-Type: multipart/form-data
+- ✅ 文件广场展示
+- ✅ 过期自动清理
+- ✅ 下载次数限制
+- ✅ 文件预览功能(限 mp4,mp3)
 
-参数:
-- file: 文件
-- max_downloads: 最大下载次数 (可选, 默认10)
-- expire_hours: 过期时间(小时) (可选, 默认72)
-```
+## 🗺️ Roadmap
 
-### 文件下载
-```
-GET /api/d/{code}
-```
+### v0.2.0 (近期计划)
 
-### 文件信息
-```
-GET /api/file-info/{code}
-```
+- [ ] 移动端适配
+- [ ] 桌面客户端
 
-### 管理员登录
-```
-POST /api/admin/login
-Content-Type: application/json
 
-{
-  "password": "密码"
-}
-```
+## 🐛 故障排除
 
-### 管理接口
-所有管理接口需要管理员认证（JWT Cookie）：
-- `GET/POST /api/admin/config` - 配置管理
-- `POST /api/admin/upload-logo` - 上传Logo
-- `POST /api/admin/cleanup` - 手动清理
-- `POST /api/admin/reset` - 系统重置
-- `GET /api/admin/stats` - 统计信息
-- `GET/POST /api/admin/ip-access` - IP访问控制
-- `GET /api/admin/ip-access-data` - IP规则数据
-- `GET /api/admin/current-ip` - 当前IP信息
-
-## 配置
-
-默认配置在 `app/config.py` 中定义，可通过管理接口动态修改：
-
-- `site_title`: 站点标题
-- `site_subtitle`: 站点副标题
-- `logo_url`: Logo地址
-- `max_upload_size`: 最大上传大小(MB)
-- `allowed_extensions`: 允许的文件扩展名
-- `max_downloads`: 默认最大下载次数
-- `max_expire_hours`: 默认过期时间
-- `admin_password`: 管理员密码
-- `ip_access_enabled`: 是否启用IP控制
-- `default_access_policy`: 默认访问策略
-- `log_ip_access`: 是否记录IP访问
-
-## 数据库
-
-使用 SQLite，数据库文件为 `files.db`，包含以下表：
-- `files` - 文件记录
-- `site_config` - 站点配置
-- `ip_access_control` - IP访问控制规则
-
-## 后台任务
-
-- **定期清理**: 每5分钟检查并删除过期或达到下载限制的文件
-- **启动清理**: 检查并清理孤立的文件和数据库记录
-
-## 安全特性
-
-- JWT 令牌认证
-- IP 访问控制（白名单/黑名单）
-- 文件大小和类型验证
-- 路径遍历防护
-- CSRF 保护（可通过中间件添加）
-
-## 与 Flask 版本的区别
-
-1. **框架**: Flask → FastAPI
-2. **认证**: Session → JWT
-3. **并发**: 同步 → 异步
-4. **文档**: 手动 → 自动 (Swagger/ReDoc)
-5. **依赖**: 装饰器 → Depends()
-6. **后台任务**: Threading → APScheduler
-7. **验证**: 手动 → Pydantic
-
-## 生产环境部署
-
-1. **关闭调试模式**:
-   ```python
-   # run.py 中
-   uvicorn.run(..., reload=False)
-   ```
-
-2. **使用生产服务器**:
+### 常见问题
+1. **端口被占用**
    ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port 5000 --workers 4
+   # 修改端口
+   python run.py --port 8080
    ```
 
-3. **配置 HTTPS**:
-   - 使用 Nginx/HAProxy 反向代理
-   - 配置 SSL 证书
+2. **数据库错误**
+   ```bash
+   # 删除旧数据库重新初始化
+   rm files.db
+   python run.py
+   ```
 
-4. **环境变量**:
-   - 可以使用 `.env` 文件配置敏感信息
+3. **上传失败**
+   - 检查上传目录权限：`chmod 755 uploads`
+   - 检查磁盘空间：`df -h`
 
-## 开发说明
 
-- 代码遵循 FastAPI 最佳实践
-- 使用类型注解提高代码可读性
-- 服务层与路由层分离
-- 所有接口都有完整的错误处理
+## 🤝 贡献指南
 
-## 许可证
+欢迎提交 Issue 和 Pull Request！
 
-MIT License
+1. Fork 本仓库
+2. 创建功能分支：`git checkout -b feature/新功能`
+3. 提交更改：`git commit -m '添加新功能'`
+4. 推送到分支：`git push origin feature/新功能`
+5. 提交 Pull Request
+
+## 📄 许可证
+
+本项目采用 MIT 许可证 - 查看 [LICENSE](LICENSE) 文件了解详情。
+
+## 🙏 致谢
+
+感谢以下项目：
+
+- **[IM-Share](https://github.com/QINSH9527/IM-Share)** - 启发了简单的文件分享理念
+
+
+**快乐分享，安全传输！** 🚀
+
+> ⚠️ **注意**：请勿上传敏感或违法内容。系统会自动清理过期文件，但不保证长期存储。

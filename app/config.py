@@ -1,6 +1,6 @@
 from typing import Optional
 from datetime import datetime
-from .database import get_db
+from .database import get_db,auto_close_db
 from .models import SiteConfig
 from sqlalchemy.orm import Session
 
@@ -27,60 +27,43 @@ DEFAULT_CONFIGS = {
 
 def get_config(key: str, default: Optional[str] = None, db: Session = None) -> Optional[str]:
     """获取配置值, 访问 db"""
-    if db is None:
-        # 如果没有提供db，尝试获取一个临时会话
-        try:
-            db = next(get_db())
-        except:
-            pass
-    
-    if db:
-        config = db.query(SiteConfig).filter(SiteConfig.key == key).first()
-        if config:
-            return config.value
-    
-    # 返回默认值
-    if key in DEFAULT_CONFIGS:
-        return DEFAULT_CONFIGS[key]
-    
-    return default
+
+    with auto_close_db(db) as db:
+        if db:
+            config = db.query(SiteConfig).filter(SiteConfig.key == key).first()
+            if config:
+                return config.value
+        
+        # 返回默认值
+        if key in DEFAULT_CONFIGS:
+            return DEFAULT_CONFIGS[key]
+        
+        return default
 
 
 def set_config(key: str, value: str, db: Session = None) -> bool:
     """设置配置值"""
-    if db is None:
-        # 如果没有提供db，尝试获取一个临时会话
+    with auto_close_db(db) as db:
         try:
-            db = next(get_db())
-        except:
+            config = db.query(SiteConfig).filter(SiteConfig.key == key).first()
+            if config:
+                config.value = value
+                config.updated_at = datetime.now()
+            else:
+                config = SiteConfig(key=key, value=value)
+                db.add(config)
+            
+            db.commit()
+            return True
+        except Exception as e:
+            print(f"设置配置失败: {e}")
+            if db:
+                db.rollback()
             return False
-    
-    try:
-        config = db.query(SiteConfig).filter(SiteConfig.key == key).first()
-        if config:
-            config.value = value
-            config.updated_at = datetime.now()
-        else:
-            config = SiteConfig(key=key, value=value)
-            db.add(config)
-        
-        db.commit()
-        return True
-    except Exception as e:
-        print(f"设置配置失败: {e}")
-        if db:
-            db.rollback()
-        return False
 
 
 def init_default_configs(db: Session = None) -> None:
     """初始化默认配置"""
-    if db is None:
-        try:
-            db = next(get_db())
-        except:
-            return
-    
     try:
         for key, value in DEFAULT_CONFIGS.items():
             if not db.query(SiteConfig).filter(SiteConfig.key == key).first():
@@ -103,17 +86,16 @@ def get_all_configs(db: Session = None) -> dict:
 
 def update_configs(config_data: dict, db: Session = None) -> bool:
     """批量更新配置"""
-    if db is None:
+    with auto_close_db(db) as db:
+    
         try:
-            db = next(get_db())
-        except:
+            for key, value in config_data.items():
+                if key in DEFAULT_CONFIGS:
+                    set_config(key, value, db)
+            return True
+        except Exception as e:
+            print(f"批量更新配置失败: {e}")
             return False
     
-    try:
-        for key, value in config_data.items():
-            if key in DEFAULT_CONFIGS:
-                set_config(key, value, db)
-        return True
-    except Exception as e:
-        print(f"批量更新配置失败: {e}")
-        return False
+
+
